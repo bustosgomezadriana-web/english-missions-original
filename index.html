@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Missions</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#5d8df7;
+overflow-x:hidden;
+}
+
+h1{
+text-align:center;
+font-size:50px;
+color:white;
+text-shadow:4px 4px black;
+margin-top:20px;
+margin-bottom:5px;
+}
+
+.subtitle{
+text-align:center;
+font-size:24px;
+font-weight:bold;
+color:white;
+text-shadow:2px 2px black;
+margin-bottom:30px;
+}
+
+.menu{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:25px;
+padding:20px;
+max-width:1400px;
+margin:auto;
+}
+
+.card{
+background:#dfe3f7;
+border:5px solid black;
+border-radius:25px;
+padding:25px;
+text-align:center;
+box-shadow:0 8px 0 black;
+}
+
+.card h2{
+font-size:28px;
+margin-top:0;
+}
+
+.card p{
+font-size:18px;
+min-height:70px;
+}
+
+.play-btn{
+display:inline-block;
+background:#ef2020;
+color:white;
+padding:15px 35px;
+font-size:28px;
+font-weight:bold;
+border-radius:15px;
+text-decoration:none;
+box-shadow:0 6px 0 #9e1111;
+margin-top:10px;
+}
+
+.play-btn:hover{
+transform:scale(1.05);
+}
+
+.status{
+margin-top:15px;
+font-size:18px;
+font-weight:bold;
+}
+
+.completed{
+color:#3fd44d;
+}
+
+.pending{
+color:#ff4d4d;
+}
+
+.bottom{
+text-align:center;
+margin:40px 0;
+}
+
+.score-btn{
+display:inline-block;
+background:#ffd400;
+color:black;
+padding:18px 40px;
+font-size:30px;
+font-weight:bold;
+border-radius:18px;
+text-decoration:none;
+box-shadow:0 6px 0 #a88400;
+}
+
+.ground{
+height:120px;
+background:
+linear-gradient(#b83a28 0%, #b83a28 55%, #43d143 55%, #43d143 100%);
+margin-top:30px;
+}
+
+@media(max-width:900px){
+
+h1{
+font-size:34px;
+}
+
+.subtitle{
+font-size:18px;
+}
+
+.play-btn{
+font-size:22px;
+padding:12px 25px;
+}
+
+.score-btn{
+font-size:24px;
+padding:15px 25px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎮 ENGLISH MISSIONS 🎮</h1>
+
+<div class="subtitle">
+Complete all the challenges and become an English Star! ⭐
+</div>
+
+<div class="menu">
+
+<div class="card">
+<h2>Mission 1</h2>
+<p>Change sentences to third person using Sam's routine.</p>
+<a class="play-btn" href="Mission 1.html">PLAY</a>
+<div class="status" id="status1"></div>
+</div>
+
+<div class="card">
+<h2>Mission 2</h2>
+<p>Listen and complete the sentences with the correct verb.</p>
+<a class="play-btn" href="Mission 2.html">PLAY</a>
+<div class="status" id="status2"></div>
+</div>
+
+<div class="card">
+<h2>Mission 3</h2>
+<p>Complete the sentences with adverbs of frequency.</p>
+<a class="play-btn" href="Mission 3.html">PLAY</a>
+<div class="status" id="status3"></div>
+</div>
+
+<div class="card">
+<h2>Mission 4</h2>
+<p>Build and organize sentences correctly.</p>
+<a class="play-btn" href="Mission 4.html">PLAY</a>
+<div class="status" id="status4"></div>
+</div>
+
+<div class="card">
+<h2>Mission 5</h2>
+<p>Put the dialogue in the correct order.</p>
+<a class="play-btn" href="Mission 5.html">PLAY</a>
+<div class="status" id="status5"></div>
+</div>
+
+<div class="card">
+<h2>Mission 6</h2>
+<p>Match TV shows with the correct schedules.</p>
+<a class="play-btn" href="Mission 6.html">PLAY</a>
+<div class="status" id="status6"></div>
+</div>
+
+<div class="card">
+<h2>Mission 7</h2>
+<p>Match the information with Mike and Dasha.</p>
+<a class="play-btn" href="Mission 7.html">PLAY</a>
+<div class="status" id="status7"></div>
+</div>
+
+<div class="card">
+<h2>Mission 8</h2>
+<p>Read carefully and answer True or False questions.</p>
+<a class="play-btn" href="mission8.html">PLAY</a>
+<div class="status" id="status8"></div>
+</div>
+
+</div>
+
+<div class="bottom">
+
+<a class="score-btn" href="Score.html">
+🏆 VIEW FINAL SCORES
+</a>
+
+</div>
+
+<div class="ground"></div>
+
+<script>
+
+for(let i=1;i<=8;i++){
+
+let score = localStorage.getItem(`actividad_${i}`);
+
+let status = document.getElementById(`status${i}`);
+
+if(score !== null){
+
+status.innerHTML = `<span class="completed">✅ Completed (${score}%)</span>`;
+
+}else{
+
+status.innerHTML = `<span class="pending">❌ Pending</span>`;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

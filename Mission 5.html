@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mission 5 - Dialogue Order</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#5C94FC;
+    font-family:'Arial Black', Arial, sans-serif;
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+.header{
+    position:absolute;
+    top:18px;
+    width:92%;
+    left:4%;
+    display:flex;
+    justify-content:space-between;
+    color:white;
+    font-size:28px;
+    text-shadow:4px 4px black;
+    z-index:10;
+}
+
+.game-card{
+    background:#eef4ff;
+    border:5px solid black;
+    border-radius:18px;
+    width:76%;
+    max-width:980px;
+    margin:55px auto 110px;
+    padding:10px 22px;
+    text-align:center;
+    box-sizing:border-box;
+    position:relative;
+    z-index:5;
+}
+
+.instruction{
+    color:#444;
+    font-size:18px;
+    margin-bottom:8px;
+}
+
+.dialogue-box{
+    background:white;
+    border:4px solid black;
+    border-radius:14px;
+    padding:6px 14px;
+    text-align:left;
+    margin-bottom:10px;
+}
+
+.line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:16px;
+    margin:4px 0;
+}
+
+.order-box{
+    width:36px;
+    height:36px;
+    border:3px solid black;
+    border-radius:7px;
+    background:#eee;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:20px;
+    cursor:pointer;
+    flex-shrink:0;
+}
+
+.fixed{
+    background:#ccc;
+    cursor:default;
+}
+
+.number-bank{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:8px 0;
+    flex-wrap:wrap;
+}
+
+.number{
+    background:#FBD000;
+    color:black;
+    border:3px solid black;
+    border-radius:8px;
+    padding:7px 17px;
+    font-size:22px;
+    cursor:pointer;
+    box-shadow:0 4px 0 #9b8100;
+    user-select:none;
+    transition:0.2s;
+}
+
+.number:hover{
+    transform:scale(1.08);
+}
+
+.number.selected{
+    background:#43B047;
+    color:white;
+}
+
+.check-btn, .clear-btn{
+    color:white;
+    border:none;
+    padding:9px 24px;
+    border-radius:10px;
+    font-size:18px;
+    font-family:'Arial Black';
+    cursor:pointer;
+    margin:4px;
+}
+
+.check-btn{
+    background:#E52521;
+    box-shadow:0 5px 0 #8b1714;
+}
+
+.clear-btn{
+    background:#049CD8;
+    box-shadow:0 5px 0 #036b94;
+}
+
+.progress,.stars-box{
+    margin-top:5px;
+    color:#444;
+    font-size:16px;
+    text-align:center;
+}
+
+.bricks{
+    position:fixed;
+    bottom:55px;
+    width:100%;
+    height:38px;
+    background:repeating-linear-gradient(
+        to right,
+        #b83a28 0px,
+        #b83a28 16px,
+        #5C94FC 16px,
+        #5C94FC 32px
+    );
+    border-top:5px solid black;
+    z-index:1;
+}
+
+.ground{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    height:55px;
+    background:#43d143;
+    z-index:1;
+}
+
+.overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    color:white;
+    font-size:70px;
+    text-shadow:5px 5px black;
+    text-align:center;
+}
+
+.overlay.correct{
+    background:rgba(39,174,96,0.85);
+}
+
+.overlay.wrong{
+    background:rgba(231,76,60,0.85);
+}
+
+.overlay small{
+    font-size:32px;
+    margin-top:15px;
+}
+
+#final-screen{
+    display:none;
+}
+
+.final-title{
+    color:#E52521;
+    font-size:30px;
+    margin-bottom:14px;
+    text-align:center;
+}
+
+.final-info{
+    color:#222;
+    font-size:23px;
+    line-height:1.4;
+    text-align:center;
+}
+
+.final-btn{
+    background:#FBD000;
+    color:black;
+    border:none;
+    padding:10px 24px;
+    border-radius:10px;
+    font-size:17px;
+    font-family:'Arial Black';
+    cursor:pointer;
+    box-shadow:0 5px 0 #c9a500;
+    margin-top:14px;
+}
+
+@media(max-width:900px){
+
+    .game-card{
+        width:94%;
+        padding:10px;
+    }
+
+    .line{
+        font-size:14px;
+    }
+
+    .number{
+        font-size:18px;
+        padding:6px 12px;
+    }
+
+    .header{
+        font-size:22px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <div>TIME: <span id="timer">0</span>s</div>
+    <div>SCORE: <span id="score">0</span>/6</div>
+</div>
+
+<div class="game-card">
+
+<div id="game-content">
+
+<div class="instruction">
+Put the dialogue in the correct order.
+</div>
+
+<div class="dialogue-box">
+
+<div class="line">
+<div class="order-box fixed">1</div>
+<div><strong>a</strong> What time is it, Mandy?</div>
+</div>
+
+<div class="line">
+<div class="order-box" data-letter="b" onclick="placeNumber(this)"></div>
+<div><strong>b</strong> No, I'm not. I'm late for my music lesson.</div>
+</div>
+
+<div class="line">
+<div class="order-box" data-letter="c" onclick="placeNumber(this)"></div>
+<div><strong>c</strong> It's at quarter to six. Bye!</div>
+</div>
+
+<div class="line">
+<div class="order-box" data-letter="d" onclick="placeNumber(this)"></div>
+<div><strong>d</strong> It's half past five. Oh no!</div>
+</div>
+
+<div class="line">
+<div class="order-box" data-letter="e" onclick="placeNumber(this)"></div>
+<div><strong>e</strong> What's wrong? Are you OK?</div>
+</div>
+
+<div class="line">
+<div class="order-box" data-letter="f" onclick="placeNumber(this)"></div>
+<div><strong>f</strong> Oh dear. What time is your music lesson?</div>
+</div>
+
+</div>
+
+<div class="number-bank" id="numberBank">
+<div class="number" onclick="selectNumber(this)">2</div>
+<div class="number" onclick="selectNumber(this)">3</div>
+<div class="number" onclick="selectNumber(this)">4</div>
+<div class="number" onclick="selectNumber(this)">5</div>
+<div class="number" onclick="selectNumber(this)">6</div>
+</div>
+
+<button class="clear-btn" onclick="clearAll()">CLEAR</button>
+<button class="check-btn" onclick="checkAnswer()">CHECK ORDER!</button>
+
+<div class="progress">
+Complete the five empty boxes.
+</div>
+
+<div class="stars-box" id="starsBox">
+Stars: ☆ 0/1
+</div>
+
+</div>
+
+<div id="final-screen">
+
+<div class="final-title">
+🏆 MISSION COMPLETE! 🏆
+</div>
+
+<div class="final-info" id="finalInfo"></div>
+
+<button class="final-btn" onclick="window.location.href='../Score.html'">
+VIEW SCORES
+</button>
+
+</div>
+
+</div>
+
+<div class="overlay correct" id="correctOverlay">
+✨ CORRECT! ✨
+</div>
+
+<div class="overlay wrong" id="wrongOverlay">
+❌ WRONG!
+<small id="waitText">Wait 5s...</small>
+</div>
+
+<div class="bricks"></div>
+<div class="ground"></div>
+
+<script>
+
+let selectedNumber = null;
+let selectedBlock = null;
+let seconds = 0;
+let timerActive = true;
+let locked = false;
+let mistakeMade = false;
+let score = 0;
+let stars = 0;
+
+const correctOrder = {
+    b:"4",
+    c:"6",
+    d:"2",
+    e:"3",
+    f:"5"
+};
+
+function selectNumber(block){
+
+    if(locked) return;
+
+    document.querySelectorAll(".number").forEach(n => n.classList.remove("selected"));
+
+    selectedNumber = block.innerText;
+    selectedBlock = block;
+
+    block.classList.add("selected");
+}
+
+function placeNumber(box){
+
+    if(locked) return;
+
+    if(box.innerText !== ""){
+        returnNumberToBank(box.innerText);
+        box.innerText = "";
+    }
+
+    if(selectedNumber){
+        box.innerText = selectedNumber;
+        selectedBlock.remove();
+
+        selectedNumber = null;
+        selectedBlock = null;
+    }
+}
+
+function returnNumberToBank(num){
+
+    const bank = document.getElementById("numberBank");
+
+    const newNumber = document.createElement("div");
+
+    newNumber.className = "number";
+    newNumber.innerText = num;
+
+    newNumber.onclick = function(){
+        selectNumber(newNumber);
+    };
+
+    bank.appendChild(newNumber);
+}
+
+function clearAll(){
+
+    if(locked) return;
+
+    document.querySelectorAll(".order-box:not(.fixed)").forEach(box => {
+
+        if(box.innerText !== ""){
+            returnNumberToBank(box.innerText);
+            box.innerText = "";
+        }
+
+    });
+
+    selectedNumber = null;
+    selectedBlock = null;
+
+    document.querySelectorAll(".number").forEach(n => n.classList.remove("selected"));
+}
+
+function playSuccessSound(){
+
+    const ctx = new(window.AudioContext || window.webkitAudioContext)();
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "triangle";
+
+    osc.frequency.setValueAtTime(700, ctx.currentTime);
+    osc.frequency.setValueAtTime(1000, ctx.currentTime + 0.15);
+
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+}
+
+function playErrorSound(){
+
+    const ctx = new(window.AudioContext || window.webkitAudioContext)();
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "square";
+
+    osc.frequency.setValueAtTime(220, ctx.currentTime);
+    osc.frequency.setValueAtTime(120, ctx.currentTime + 0.25);
+
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start();
+    osc.stop(ctx.currentTime + 0.5);
+}
+
+function checkAnswer(){
+
+    if(locked) return;
+
+    let correct = true;
+    let completed = true;
+
+    document.querySelectorAll(".order-box:not(.fixed)").forEach(box => {
+
+        const letter = box.dataset.letter;
+
+        if(box.innerText === ""){
+            completed = false;
+        }
+
+        if(box.innerText !== correctOrder[letter]){
+            correct = false;
+        }
+
+    });
+
+    if(correct && completed){
+
+        locked = true;
+        score = 6;
+
+        if(!mistakeMade){
+            stars = 1;
+        }
+
+        document.getElementById("score").innerText = score;
+
+        document.getElementById("starsBox").innerText =
+        `Stars: ${stars === 1 ? "⭐" : "☆"} ${stars}/1`;
+
+        playSuccessSound();
+
+        document.getElementById("correctOverlay").style.display = "flex";
+
+        setTimeout(() => {
+
+            document.getElementById("correctOverlay").style.display = "none";
+
+            finishGame();
+
+        },1200);
+
+    }else{
+
+        locked = true;
+        mistakeMade = true;
+
+        playErrorSound();
+
+        document.getElementById("wrongOverlay").style.display = "flex";
+
+        let count = 5;
+
+        document.getElementById("waitText").innerText =
+        `Wait ${count}s...`;
+
+        const freeze = setInterval(() => {
+
+            count--;
+
+            document.getElementById("waitText").innerText =
+            `Wait ${count}s...`;
+
+            if(count === 0){
+
+                clearInterval(freeze);
+
+                document.getElementById("wrongOverlay").style.display = "none";
+
+                locked = false;
+            }
+
+        },1000);
+    }
+}
+
+function finishGame(){
+
+    timerActive = false;
+
+    const finalGrade = Math.round((score / 6) * 100);
+
+    localStorage.setItem("actividad_5", finalGrade);
+    localStorage.setItem("actividad_5_stars", stars);
+
+    document.getElementById("game-content").style.display = "none";
+
+    document.getElementById("final-screen").style.display = "block";
+
+    document.getElementById("finalInfo").innerHTML = `
+        You got <strong>${score}/6</strong><br>
+        Final Score: <strong>${finalGrade}%</strong><br>
+        Stars: <strong>${stars}/1</strong> ⭐<br>
+        Time: <strong>${seconds} seconds</strong><br>
+        Continue with the next mission!
+    `;
+}
+
+setInterval(() => {
+
+    if(timerActive){
+
+        seconds++;
+
+        document.getElementById("timer").innerText = seconds;
+    }
+
+},1000);
+
+</script>
+
+</body>
+</html>

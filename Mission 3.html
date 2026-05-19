@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mission 3 - Adverbs of Frequency</title>
+
+<style>
+body{
+    margin:0;
+    background:#5C94FC;
+    font-family:'Arial Black', Arial, sans-serif;
+    overflow:hidden;
+}
+
+.header{
+    position:absolute;
+    top:25px;
+    width:92%;
+    left:4%;
+    display:flex;
+    justify-content:space-between;
+    color:white;
+    font-size:34px;
+    text-shadow:4px 4px black;
+    z-index:10;
+}
+
+.game-card{
+    background:#eef4ff;
+    border:5px solid black;
+    border-radius:18px;
+    width:72%;
+    max-width:980px;
+    margin:125px auto 0;
+    padding:24px 36px;
+    text-align:center;
+    box-sizing:border-box;
+    position:relative;
+    z-index:5;
+}
+
+.instruction{
+    color:#444;
+    font-size:20px;
+    margin-bottom:18px;
+}
+
+.audio-btn{
+    background:#FBD000;
+    color:black;
+    border:none;
+    padding:10px 24px;
+    border-radius:12px;
+    font-size:20px;
+    font-family:'Arial Black';
+    cursor:pointer;
+    box-shadow:0 6px 0 #b89b00;
+    margin-bottom:16px;
+}
+
+.sentence-box{
+    color:black;
+    font-size:30px;
+    line-height:1.35;
+    margin-bottom:20px;
+}
+
+.blank{
+    color:#E52521;
+    border-bottom:4px solid #E52521;
+    padding:0 35px;
+}
+
+input{
+    width:70%;
+    padding:13px;
+    font-size:21px;
+    border:4px solid #b33b1d;
+    border-radius:10px;
+    text-align:center;
+    margin-bottom:18px;
+}
+
+.check-btn{
+    background:#E52521;
+    color:white;
+    border:none;
+    padding:13px 36px;
+    border-radius:12px;
+    font-size:23px;
+    font-family:'Arial Black';
+    cursor:pointer;
+    box-shadow:0 7px 0 #8b1714;
+}
+
+.progress{
+    margin-top:14px;
+    color:#444;
+    font-size:18px;
+}
+
+.stars-box{
+    margin-top:8px;
+    color:#444;
+    font-size:20px;
+}
+
+.bricks{
+    position:fixed;
+    bottom:65px;
+    width:100%;
+    height:45px;
+    background:repeating-linear-gradient(
+        to right,
+        #b83a28 0px,
+        #b83a28 16px,
+        #5C94FC 16px,
+        #5C94FC 32px
+    );
+    border-top:5px solid black;
+    z-index:1;
+}
+
+.ground{
+    position:fixed;
+    bottom:0;
+    width:100%;
+    height:65px;
+    background:#43d143;
+    z-index:1;
+}
+
+.cloud{
+    position:absolute;
+    font-size:34px;
+    opacity:0.8;
+    animation:moveClouds 30s linear infinite;
+}
+
+.cloud1{top:95px; left:-120px;}
+.cloud2{top:210px; left:-320px; animation-delay:12s;}
+
+@keyframes moveClouds{
+    from{transform:translateX(0);}
+    to{transform:translateX(150vw);}
+}
+
+.overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    color:white;
+    font-size:80px;
+    text-shadow:5px 5px black;
+    text-align:center;
+}
+
+.overlay.correct{background:rgba(39,174,96,0.85);}
+.overlay.wrong{background:rgba(231,76,60,0.85);}
+
+.overlay small{
+    font-size:36px;
+    margin-top:20px;
+}
+
+#final-screen{
+    display:none;
+}
+
+.final-title{
+    color:#E52521;
+    font-size:34px;
+    margin-bottom:20px;
+}
+
+.final-info{
+    color:#222;
+    font-size:26px;
+    line-height:1.5;
+}
+
+.final-btn{
+    background:#FBD000;
+    color:black;
+    border:none;
+    padding:12px 28px;
+    border-radius:12px;
+    font-size:18px;
+    font-family:'Arial Black';
+    cursor:pointer;
+    box-shadow:0 6px 0 #c9a500;
+    margin-top:18px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="cloud cloud1">☁️</div>
+<div class="cloud cloud2">☁️</div>
+
+<div class="header">
+    <div>TIME: <span id="timer">0</span>s</div>
+    <div>SCORE: <span id="score">0</span>/6</div>
+</div>
+
+<div class="game-card">
+    <div id="game-content">
+        <div class="instruction">Complete the sentence with the correct adverb of frequency.</div>
+
+        <button class="audio-btn" onclick="playCurrentAudio()">🔊 LISTEN</button>
+
+        <div class="sentence-box" id="sentenceBox"></div>
+
+        <input id="answerInput" type="text" placeholder="Type the adverb here...">
+
+        <br>
+
+        <button class="check-btn" onclick="checkAnswer()">CHECK!</button>
+
+        <div class="progress" id="progress"></div>
+
+        <div class="stars-box" id="starsBox">Stars: ☆☆☆☆☆☆</div>
+    </div>
+
+    <div id="final-screen">
+        <div class="final-title">🏆 MISSION COMPLETE! 🏆</div>
+        <div class="final-info" id="finalInfo"></div>
+
+        <button class="final-btn" onclick="window.location.href='../Score.html'">
+            VIEW SCORES
+        </button>
+    </div>
+</div>
+
+<div class="overlay correct" id="correctOverlay">✨ CORRECT! ✨</div>
+
+<div class="overlay wrong" id="wrongOverlay">
+    ❌ WRONG!
+    <small id="waitText">Wait 5s...</small>
+</div>
+
+<div class="bricks"></div>
+<div class="ground"></div>
+
+<script>
+const levels = [
+    {
+        display:"Jack <span class='blank'>_____</span> cycles to school.",
+        answer:"sometimes",
+        audio:"audio/mission3_1.mp3"
+    },
+    {
+        display:"Emma <span class='blank'>_____</span> has breakfast at home.",
+        answer:"always",
+        audio:"audio/mission3_2.mp3"
+    },
+    {
+        display:"Pete <span class='blank'>_____</span> does his homework in his bedroom.",
+        answer:"usually",
+        audio:"audio/mission3_3.mp3"
+    },
+    {
+        display:"I <span class='blank'>_____</span> play in the park.",
+        answer:"often",
+        audio:"audio/mission3_4.mp3"
+    },
+    {
+        display:"We <span class='blank'>_____</span> watch TV in the morning.",
+        answer:"never",
+        audio:"audio/mission3_5.mp3"
+    },
+    {
+        display:"My parents <span class='blank'>_____</span> go out with their friends.",
+        answer:"sometimes",
+        audio:"audio/mission3_6.mp3"
+    }
+];
+
+let currentLevel = 0;
+let score = 0;
+let stars = 0;
+let seconds = 0;
+let timerActive = true;
+let locked = false;
+let mistakeInCurrentQuestion = false;
+
+function loadLevel(){
+    document.getElementById("sentenceBox").innerHTML = levels[currentLevel].display;
+    document.getElementById("answerInput").value = "";
+    document.getElementById("progress").innerText = `Question ${currentLevel + 1} / ${levels.length}`;
+    document.getElementById("answerInput").disabled = false;
+    mistakeInCurrentQuestion = false;
+    document.getElementById("answerInput").focus();
+}
+
+function updateStars(){
+    let starText = "";
+    for(let i = 1; i <= levels.length; i++){
+        starText += i <= stars ? "⭐" : "☆";
+    }
+    document.getElementById("starsBox").innerText = `Stars: ${starText} ${stars}/${levels.length}`;
+}
+
+function playCurrentAudio(){
+    new Audio(levels[currentLevel].audio).play();
+}
+
+function normalize(text){
+    return text.toLowerCase().trim()
+    .replace(/[.,!?"]/g,"")
+    .replace(/[’']/g,"")
+    .replace(/\s+/g," ");
+}
+
+function playSuccessSound(){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(700, ctx.currentTime);
+    osc.frequency.setValueAtTime(1000, ctx.currentTime + 0.15);
+
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.4);
+}
+
+function playErrorSound(){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = "square";
+    osc.frequency.setValueAtTime(220, ctx.currentTime);
+    osc.frequency.setValueAtTime(120, ctx.currentTime + 0.25);
+
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.5);
+}
+
+function checkAnswer(){
+    if(locked) return;
+
+    const userAnswer = document.getElementById("answerInput").value;
+
+    if(normalize(userAnswer) === normalize(levels[currentLevel].answer)){
+        locked = true;
+        score++;
+
+        if(!mistakeInCurrentQuestion){
+            stars++;
+            updateStars();
+        }
+
+        document.getElementById("score").innerText = score;
+        playSuccessSound();
+        document.getElementById("correctOverlay").style.display = "flex";
+
+        setTimeout(() => {
+            document.getElementById("correctOverlay").style.display = "none";
+            currentLevel++;
+
+            if(currentLevel < levels.length){
+                locked = false;
+                loadLevel();
+            }else{
+                finishGame();
+            }
+        }, 1200);
+
+    }else{
+        locked = true;
+        mistakeInCurrentQuestion = true;
+        playErrorSound();
+
+        document.getElementById("answerInput").disabled = true;
+        document.getElementById("wrongOverlay").style.display = "flex";
+
+        let count = 5;
+        document.getElementById("waitText").innerText = `Wait ${count}s...`;
+
+        const freeze = setInterval(() => {
+            count--;
+            document.getElementById("waitText").innerText = `Wait ${count}s...`;
+
+            if(count === 0){
+                clearInterval(freeze);
+                document.getElementById("wrongOverlay").style.display = "none";
+                document.getElementById("answerInput").disabled = false;
+                document.getElementById("answerInput").focus();
+                locked = false;
+            }
+        }, 1000);
+    }
+}
+
+function finishGame(){
+    timerActive = false;
+
+    const finalGrade = Math.round((score / levels.length) * 100);
+
+    localStorage.setItem("actividad_3", finalGrade);
+    localStorage.setItem("actividad_3_stars", stars);
+
+    document.getElementById("game-content").style.display = "none";
+    document.getElementById("final-screen").style.display = "block";
+
+    document.getElementById("finalInfo").innerHTML = `
+        You got <strong>${score}/${levels.length}</strong><br>
+        Final Score: <strong>${finalGrade}%</strong><br>
+        Stars: <strong>${stars}/${levels.length}</strong> ⭐<br>
+        Time: <strong>${seconds} seconds</strong><br>
+        Continue with the next mission!
+    `;
+}
+
+setInterval(() => {
+    if(timerActive){
+        seconds++;
+        document.getElementById("timer").innerText = seconds;
+    }
+}, 1000);
+
+updateStars();
+loadLevel();
+</script>
+
+</body>
+</html>

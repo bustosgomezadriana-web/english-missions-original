@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Final Score - English Missions</title>
+
+<style>
+body{
+    margin:0;
+    background:#0f172a;
+    color:white;
+    font-family:'Arial Black', Arial, sans-serif;
+    text-align:center;
+    padding:30px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:#1e293b;
+    border:5px solid #38bdf8;
+    border-radius:24px;
+    padding:25px;
+}
+
+h1{
+    color:#38bdf8;
+    font-size:42px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:#334155;
+    border-radius:12px;
+    overflow:hidden;
+}
+
+th,td{
+    padding:14px;
+    border:2px solid #475569;
+    font-size:18px;
+}
+
+th{
+    background:#020617;
+    color:#FBD000;
+}
+
+.completed{
+    color:#43d143;
+}
+
+.pending{
+    color:#ff4d4d;
+}
+
+.total-box{
+    margin-top:25px;
+    background:#020617;
+    border:4px solid #FBD000;
+    border-radius:16px;
+    padding:20px;
+    font-size:24px;
+}
+
+.btn{
+    margin-top:20px;
+    background:#E52521;
+    color:white;
+    border:none;
+    padding:14px 28px;
+    border-radius:12px;
+    font-size:18px;
+    font-family:'Arial Black';
+    cursor:pointer;
+    box-shadow:0 6px 0 #8b1714;
+}
+
+.btn-menu{
+    background:#049CD8;
+    box-shadow:0 6px 0 #036b94;
+}
+
+.stars{
+    color:#FBD000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🏆 FINAL MISSION REPORT 🏆</h1>
+
+<table>
+<thead>
+<tr>
+<th>Mission</th>
+<th>Status</th>
+<th>Score</th>
+<th>Stars</th>
+</tr>
+</thead>
+
+<tbody id="resultsBody"></tbody>
+</table>
+
+<div class="total-box" id="totalBox"></div>
+
+<button class="btn btn-menu" onclick="window.location.href='INDEX.html'">BACK TO MENU</button>
+<button class="btn" onclick="resetAll()">RESET ALL DATA</button>
+
+</div>
+
+<script>
+const missions = [
+    {id:"actividad_1", name:"Mission 1: Sam's Routine", maxStars:5},
+    {id:"actividad_2", name:"Mission 2: Verb Challenge", maxStars:10},
+    {id:"actividad_3", name:"Mission 3: Frequency Adverbs", maxStars:6},
+    {id:"actividad_4", name:"Mission 4: Sentence Builder", maxStars:6},
+    {id:"actividad_5", name:"Mission 5: Dialogue Order", maxStars:1},
+    {id:"actividad_6", name:"Mission 6: TV Schedule", maxStars:5},
+    {id:"actividad_7", name:"Mission 7: Mike and Dasha Matching", maxStars:6},
+    {id:"actividad_8", name:"Mission 8: True or False Reading", maxStars:6}
+];
+
+function loadScores(){
+
+    const body = document.getElementById("resultsBody");
+
+    let completed = 0;
+    let totalScore = 0;
+    let totalStars = 0;
+    let maxStars = 0;
+
+    missions.forEach(mission => {
+
+        const score = localStorage.getItem(mission.id);
+        const stars = localStorage.getItem(mission.id + "_stars");
+
+        const isCompleted = score !== null;
+
+        if(isCompleted){
+            completed++;
+            totalScore += Number(score);
+        }
+
+        totalStars += stars ? Number(stars) : 0;
+        maxStars += mission.maxStars;
+
+        const starDisplay = stars !== null
+            ? `${stars}/${mission.maxStars} ⭐`
+            : `0/${mission.maxStars} ☆`;
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${mission.name}</td>
+            <td class="${isCompleted ? "completed" : "pending"}">
+                ${isCompleted ? "✅ Completed" : "❌ Pending"}
+            </td>
+            <td>${isCompleted ? score + "%" : "—"}</td>
+            <td class="stars">${starDisplay}</td>
+        `;
+
+        body.appendChild(row);
+    });
+
+    const progressPercent = Math.round((completed / missions.length) * 100);
+    const averageScore = completed > 0 ? Math.round(totalScore / completed) : 0;
+    const starPercent = Math.round((totalStars / maxStars) * 100);
+
+    document.getElementById("totalBox").innerHTML = `
+        Missions Completed: <strong>${completed}/${missions.length}</strong><br>
+        Progress: <strong>${progressPercent}%</strong><br>
+        Average Score: <strong>${averageScore}%</strong><br>
+        Stars Earned: <strong>${totalStars}/${maxStars}</strong> ⭐<br>
+        Accuracy / First Try Level: <strong>${starPercent}%</strong>
+    `;
+}
+
+function resetAll(){
+    if(confirm("Are you sure? This will delete all mission scores and stars.")){
+        missions.forEach(mission => {
+            localStorage.removeItem(mission.id);
+            localStorage.removeItem(mission.id + "_stars");
+        });
+
+        location.reload();
+    }
+}
+
+loadScores();
+</script>
+
+</body>
+</html>
